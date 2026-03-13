@@ -1,4 +1,4 @@
-using BooksSocialNetworkApi.Modes;
+using BooksSocialNetworkApi.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BooksSocialNetworkApi.Models;

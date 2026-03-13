@@ -1,7 +1,7 @@
 using BooksSocialNetworkApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using BooksSocialNetworkApi.Controllers.DTOs;
-using BooksSocialNetworkApi.Modes;
+using BooksSocialNetworkApi.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BooksSocialNetworkApi.Controllers;

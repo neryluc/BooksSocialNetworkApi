@@ -1,6 +1,6 @@
 using BooksSocialNetworkApi.Models;
 
-namespace BooksSocialNetworkApi.Modes;
+namespace BooksSocialNetworkApi.Models;
 
 public class Author
 {
