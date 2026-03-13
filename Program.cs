@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using BooksSocialNetworkApi.Models;
+using BooksSocialNetworkApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var inMemoryDatabaseRoot = new InMemoryDatabaseRoot();
@@ -15,6 +16,8 @@ builder.Services.AddDbContext<BooksSocialNetworkContext>(options =>
 {
     options.UseInMemoryDatabase("BooksNetwork", inMemoryDatabaseRoot);
 });
+
+builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 

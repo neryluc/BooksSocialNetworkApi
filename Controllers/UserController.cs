@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using BooksSocialNetworkApi.Models;
 using BooksSocialNetworkApi.Controllers.DTOs;
+using BooksSocialNetworkApi.Services;
+using BooksSocialNetworkApi.Services.Input;
+using BooksSocialNetworkApi.Services.Output;
 
 namespace BooksSocialNetworkApi.Controllers;
 
@@ -8,46 +11,39 @@ namespace BooksSocialNetworkApi.Controllers;
 [ApiController]
 public class UserController : ControllerBase {
 
-    private readonly BooksSocialNetworkContext _context;
+    private readonly UserService _userService;
 
-    public UserController(BooksSocialNetworkContext context)
+    public UserController(UserService userService)
     {
-        _context = context;
+        _userService = userService;
     }
 
     [HttpPost]
     public ActionResult<User> CreateUser(CreateUserDTO createUserDTO)
     {
-        var newUser = new User
+
+        var createUserResponse = _userService.CreateUser(new CreateUserInput
         {
-            Id = Guid.NewGuid(),
             Name = createUserDTO.Name,
             Profile = createUserDTO.Profile,
             Email = createUserDTO.Email
-        };
-
-        _context.Users.Add(newUser);
-        _context.SaveChanges();
+        });
 
         var response = new GetUserDTO
         {
-            Id = newUser.Id,
-            Name = newUser.Name,
-            Email = newUser.Email,
-            Profile = newUser.Profile
+            Id = createUserResponse.Id,
+            Name = createUserResponse.Name,
+            Email = createUserResponse.Email,
+            Profile = createUserResponse.Profile
         };
 
-        return CreatedAtAction(nameof(GetById), new { userId = newUser.Id}, response);
+        return CreatedAtAction(nameof(GetById), new { userId = response.Id}, response);
     }
 
     [HttpGet("{userId}")]
     public ActionResult<GetUserDTO> GetById(Guid userId)
     {
-        var user = _context.Users.Find(userId);
-        if(user == null)
-        {
-            return NotFound();
-        }
+        var user = _userService.GetUser(userId);
 
         var response = new GetUserDTO
         {
@@ -63,7 +59,7 @@ public class UserController : ControllerBase {
     [HttpGet]
     public ActionResult<IEnumerable<GetUserDTO>> GetAll()
     {
-        return _context.Users.Select(user => new GetUserDTO
+        return _userService.GetAllUsers().Select(user => new GetUserDTO
         {
             Id = user.Id,
             Name = user.Name,
@@ -74,40 +70,17 @@ public class UserController : ControllerBase {
     }
 
     [HttpGet("{userId}/favorites")]
-    public ActionResult<IEnumerable<Book>> GetFavoritesBooks(Guid userId)
+    public ActionResult<IEnumerable<GetUserBooksResponse>> GetFavoritesBooks(Guid userId)
     {
-        var user = _context.Users.Find(userId);
-
-        if(user == null)
-        {
-            return NotFound("User not found.");
-        }
-
-        return user.FavoritesBooks;
+        return Ok(_userService.GetUserBooks(userId));
     }
 
     [HttpPost("{userId}/books/favorites/{bookId}")]
-    public ActionResult PostFavoriteBook(long userId, long bookId)
+    public ActionResult<IEnumerable<GetUserBooksResponse>> PostFavoriteBook(Guid userId, Guid bookId)
     {
-        var user = _context.Users.Find(userId);
+        var response = _userService.AddBookToFavorites(userId, bookId);
 
-        if(user == null)
-        {
-            return NotFound("User not found.");
-        }
-
-        var book = _context.Books.Find(bookId);
-
-        if(book == null)
-        {
-            return NotFound("Book not found.");
-        }
-
-        user.FavoritesBooks.Add(book);
-        
-        _context.SaveChanges();
-
-        return Accepted();
+        return Accepted(response);
     }
     
 }
