@@ -1,3 +1,4 @@
+using BooksSocialNetworkApi.Exceptions;
 using BooksSocialNetworkApi.Models;
 using BooksSocialNetworkApi.Services.Input;
 using BooksSocialNetworkApi.Services.Output;
@@ -40,6 +41,11 @@ public class UserService
     {
         var user = _context.Users.Find(userId);
 
+        if(user == null)
+        {
+            throw new EntityNotFoundException("User not found.");
+        }
+
         var response = new GetUserResponse
         {
             Id = user.Id,
@@ -68,6 +74,11 @@ public class UserService
             .Include(user => user.FavoritesBooks)
             .FirstOrDefault(user => user.Id == userId);
 
+        if(user == null)
+        {
+            throw new EntityNotFoundException("User not found.");
+        }
+
         return user.FavoritesBooks.Select(favoriteBook => new GetUserBooksResponse
         {
             Id = favoriteBook.Id,
@@ -82,7 +93,17 @@ public class UserService
             .Include(user => user.FavoritesBooks)
             .FirstOrDefault(user => user.Id == userId);
 
+        if(user == null)
+        {
+            throw new EntityNotFoundException("User not found.");
+        }
+
         var book = _context.Books.FirstOrDefault(book => book.Id == bookId);
+
+        if(book == null)
+        {
+            throw new EntityNotFoundException("Book not found.");
+        }
 
         user.FavoritesBooks.Add(book);
         

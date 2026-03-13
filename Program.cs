@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using BooksSocialNetworkApi.Models;
 using BooksSocialNetworkApi.Services;
+using BooksSocialNetworkApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 var inMemoryDatabaseRoot = new InMemoryDatabaseRoot();
@@ -18,8 +19,12 @@ builder.Services.AddDbContext<BooksSocialNetworkContext>(options =>
 });
 
 builder.Services.AddScoped<UserService>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
